@@ -1,0 +1,15 @@
+{
+  "name": "recall",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel -r run dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "test:e2e": "pnpm -r run test:e2e"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

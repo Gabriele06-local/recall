@@ -1,0 +1,80 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+  notes     Note[]
+
+  @@map("users")
+}
+
+model Note {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  content   String
+  type      String   @default("text")
+  url       String?
+  title     String?
+  favicon   String?
+  preview   String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags      NoteTag[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId])
+  @@map("notes")
+}
+
+model Tag {
+  id    String    @id @default(uuid())
+  name  String
+  color String?
+  notes NoteTag[]
+
+  @@unique([name])
+  @@map("tags")
+}
+
+model NoteTag {
+  noteId String @map("note_id")
+  tagId  String @map("tag_id")
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@map("note_tags")
+}
+
+model Event {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  type      String
+  payload   String   // JSON string
+  noteId    String?  @map("note_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([type])
+  @@map("events")
+}
+
+model NoteView {
+  id        String   @id @default(uuid())
+  noteId    String   @map("note_id")
+  userId    String   @map("user_id")
+  viewedAt  DateTime @default(now()) @map("viewed_at")
+
+  @@index([userId, viewedAt(sort: Desc)])
+  @@map("note_views")
+}
